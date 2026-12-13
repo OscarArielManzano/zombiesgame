@@ -6,18 +6,18 @@ Las mediciones de rendimiento se hacen en Chrome sobre la GTX 1650 (4 GB), con l
 
 ## Fase 0. Base del proyecto y capas
 
-- [ ] 0.1 Crear el proyecto en la raíz de `zombiesgame`: Vite, TypeScript estricto y Node 24. Crear las carpetas `src/domain`, `src/application`, `src/infrastructure`, `src/presentation` y `src/main.ts`.
-- [ ] 0.2 Configurar ESLint con `no-restricted-imports` para las reglas de dependencia de `design.md`, sección 2. Un import prohibido debe fallar el lint.
-- [ ] 0.3 Arrancar la app PlayCanvas desde `src/infrastructure/playcanvas`. El canvas tiene resolución interna 1280x720 y se muestra a 1920x1080 con CSS. _Requisitos: 9.1_
-- [ ] 0.4 Mostrar FPS y tiempo por frame en `src/presentation`. _Requisitos: 9.2_
-- [ ] 0.5 Implementar el pase de post-proceso (fisheye, aberración cromática, grano, viñeteo) en `src/infrastructure/playcanvas`, con parámetros desde configuración. _Requisitos: 8.1_
-- [ ] 0.6 **Verificación manual:** escena vacía con post-proceso a 60 FPS en la GTX 1650. Confirmar que WebGPU está activo en Chrome. Si no alcanza 60 FPS, reducir efectos antes de seguir.
+- [x] 0.1 Crear el proyecto en la raíz de `zombiesgame`: Vite, TypeScript estricto y Node 24. Crear las carpetas `src/domain`, `src/application`, `src/infrastructure`, `src/presentation` y `src/main.ts`.
+- [x] 0.2 Configurar ESLint con `no-restricted-imports` para las reglas de dependencia de `design.md`, sección 2. Un import prohibido debe fallar el lint.
+- [x] 0.3 Arrancar la app PlayCanvas desde `src/infrastructure/playcanvas`. El canvas tiene resolución interna 1280x720 y se muestra a 1920x1080 con CSS. _Requisitos: 9.1_
+- [x] 0.4 Mostrar FPS y tiempo por frame en `src/presentation`. _Requisitos: 9.2_
+- [x] 0.5 Implementar el pase de post-proceso (fisheye, aberración cromática, grano, viñeteo) en `src/infrastructure/playcanvas`, con parámetros desde configuración. _Requisitos: 8.1_
+- [x] 0.6 **Verificación manual:** escena vacía con post-proceso a 60 FPS en la GTX 1650. Confirmar que WebGPU está activo en Chrome. Si no alcanza 60 FPS, reducir efectos antes de seguir.
 
 ## Fase 1. Dominio y aplicación
 
-- [ ] 1.1 Definir en `src/domain/world` los tipos `World`, `Player`, `Zombie`, `Zone`, `Barrier` y `Weapon` como datos planos con IDs numéricos. _Requisitos: 3.1, 6.2_
-- [ ] 1.2 Crear `src/domain/config/balance.ts` con valores iniciales de oleadas, armas, puntos y precios. _Requisitos: 3.2, 4.1, 6.2_
-- [ ] 1.3 Crear `src/domain/rng.ts`: generador con semilla cuyo estado vive dentro de `World`.
+- [x] 1.1 Definir en `src/domain/world` los tipos `World`, `Player`, `Zombie`, `Zone`, `Barrier` y `Weapon` como datos planos con IDs numéricos. _Requisitos: 3.1, 6.2_
+- [x] 1.2 Crear `src/domain/config/balance.ts` con valores iniciales de oleadas, armas, puntos y precios. _Requisitos: 3.2, 4.1, 6.2_
+- [x] 1.3 Crear `src/domain/rng.ts`: generador con semilla cuyo estado vive dentro de `World`.
 - [ ] 1.4 Implementar el movimiento con colisión AABB en `src/domain/movement`. _Requisitos: 2.1_
 - [ ] 1.5 Implementar el disparo con raycast contra hitboxes y el daño por cabeza y cuerpo en `src/domain/combat`. _Requisitos: 6.3, 6.4_
 - [ ] 1.6 Implementar la máquina de estados de oleadas en `src/domain/waves`: esperando, en curso y pausa. _Requisitos: 3.1, 3.4_
