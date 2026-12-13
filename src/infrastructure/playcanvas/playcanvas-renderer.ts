@@ -81,6 +81,7 @@ export class PlayCanvasRenderer implements Renderer {
   }
 
   dispose(): void {
+    this.camera.dispose();
     this.root.destroy();
     this.mapRoot.destroy();
     this.materials.destroy();

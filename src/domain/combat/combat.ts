@@ -171,7 +171,14 @@ export function fireWeapon(
       zombies.push(zombie);
       continue;
     }
-    events.push({ type: 'hit', playerId, zombieId: zombie.id, damage: hit.damage, headshot: hit.headshot });
+    events.push({
+      type: 'hit',
+      playerId,
+      zombieId: zombie.id,
+      damage: hit.damage,
+      headshot: hit.headshot,
+      points: balance.points.perHit,
+    });
     pointsEarned += balance.points.perHit;
     const health = zombie.health - hit.damage;
     if (health > 0) {

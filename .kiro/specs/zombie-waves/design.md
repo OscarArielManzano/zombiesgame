@@ -112,6 +112,8 @@ Los nombres y la distribución son propuestas. Se ajustan cuando haya planos.
 - **`presentation`:** lee el snapshot y dibuja el HUD con DOM. La mira se puede desactivar en opciones y la preferencia se guarda en `localStorage`. El HUD avisa de lo que se puede comprar al alcance y explica por qué se rechaza una compra.
 - **Efectos de un instante:** el puerto `Renderer` recibe también los eventos de cada tick (`handleEvents`) para el retroceso y el fogonazo del arma, que no se deducen del estado. El retroceso de cada arma está en `infrastructure/playcanvas/weapon-view-config.ts` y es solo visual.
 - **Audio:** `infrastructure/audio` sintetiza los sonidos con WebAudio (ruido filtrado y tonos), sin archivos. El contexto se crea al primer gesto del usuario, al capturar el ratón.
+- **Ciclo de la aplicación:** `AppFlow` gestiona cinco estados: menú, partida, pausa, final y resultados. Cada partida es un `Match` que crea la sesión, la entrada, el renderer y el HUD, y los libera al terminar. Soltar el ratón (Esc, Alt+Tab) pausa la partida y congela la simulación. Al reanudar, `GameSession.resync` descarta el tiempo parado. Cuando cae el último jugador, la escena sigue 1,8 s y salen los resultados.
+- **Resultados:** `MatchStats` cuenta muertes, muertes a la cabeza y puntos ganados a partir de los eventos. Muestra los puntos ganados en total porque el saldo baja al comprar. El evento `hit` lleva sus puntos para que la cuenta no repita el balance.
 - **Opciones de depuración:** con `?debug` en la URL, `?debug&points=5000&weapons=shotgun` da puntos y armas al empezar, y se muestra una línea de diagnóstico. Sin `debug` se ignoran.
 
 ## 7. Preparación para el multijugador

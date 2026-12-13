@@ -28,6 +28,8 @@ export type DomainEvent =
       readonly zombieId: EntityId;
       readonly damage: number;
       readonly headshot: boolean;
+      /** Puntos que da el impacto, sin contar los de la muerte si la hay. */
+      readonly points: number;
     }
   | {
       readonly type: 'kill';

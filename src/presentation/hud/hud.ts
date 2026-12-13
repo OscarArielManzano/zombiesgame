@@ -3,14 +3,15 @@ import type { PlayerSnapshot, Snapshot } from '../../application/snapshot';
 import { BALANCE } from '../../domain/config/balance';
 import type { DomainEvent } from '../../domain/events';
 import type { EntityId } from '../../domain/world/types';
+import { element } from '../dom';
 import { purchaseFailureText, WEAPON_NAMES } from '../labels';
-import { DEFAULT_SETTINGS, saveSettings, type Settings } from '../settings';
+import type { SettingsStore } from '../settings';
 
 export interface HudOptions {
   /** Jugador cuyo estado se muestra. */
   readonly localPlayerId: EntityId;
-  /** Preferencias iniciales. La mira se puede cambiar después con `setCrosshairVisible`. */
-  readonly settings?: Settings;
+  /** Preferencias compartidas. La mira se muestra u oculta según `settings.value.crosshair`. */
+  readonly settings: SettingsStore;
 }
 
 /** Cuánto dura un mensaje corto en pantalla, en milisegundos. */
@@ -23,21 +24,6 @@ const HURT_MS = 250;
 const LOW_HEALTH_FRACTION = 0.35;
 /** Por debajo de esta fracción del cargador, la munición se pone en rojo. */
 const LOW_AMMO_FRACTION = 0.25;
-
-function element<K extends keyof HTMLElementTagNameMap>(
-  tag: K,
-  className: string,
-  parent: HTMLElement,
-  text?: string,
-): HTMLElementTagNameMap[K] {
-  const node = document.createElement(tag);
-  node.className = className;
-  if (text !== undefined) {
-    node.textContent = text;
-  }
-  parent.appendChild(node);
-  return node;
-}
 
 /** Texto de un nodo que solo se reescribe cuando cambia, para no tocar el DOM en cada frame. */
 class TextField {
@@ -76,7 +62,9 @@ function offerText(offer: PurchaseOffer, replaces: boolean): string {
  */
 export class Hud {
   private readonly localPlayerId: EntityId;
-  private settings: Settings;
+  private readonly root: HTMLElement;
+  private readonly settings: SettingsStore;
+  private readonly unsubscribe: () => void;
 
   private readonly vignette: HTMLElement;
   private readonly banner: HTMLElement;
@@ -105,11 +93,11 @@ export class Hud {
   private bannerUntil = 0;
   private messageUntil = 0;
   private hurtUntil = 0;
-  private wasAlive = true;
 
   constructor(root: HTMLElement, options: HudOptions) {
     this.localPlayerId = options.localPlayerId;
-    this.settings = options.settings ?? DEFAULT_SETTINGS;
+    this.root = root;
+    this.settings = options.settings;
 
     this.vignette = element('div', 'hud-vignette', root);
 
@@ -153,21 +141,20 @@ export class Hud {
     this.ammoReserve = new TextField(element('span', 'hud-ammo-reserve', this.ammo));
 
     this.applyCrosshair();
-  }
-
-  get crosshairVisible(): boolean {
-    return this.settings.crosshair;
+    this.unsubscribe = this.settings.subscribe(() => {
+      this.applyCrosshair();
+    });
   }
 
   /** Muestra u oculta la mira y guarda la preferencia (requisito 8.4). */
-  setCrosshairVisible(visible: boolean): void {
-    this.settings = { ...this.settings, crosshair: visible };
-    saveSettings(this.settings);
-    this.applyCrosshair();
+  toggleCrosshair(): void {
+    this.settings.update({ crosshair: !this.settings.value.crosshair });
   }
 
-  toggleCrosshair(): void {
-    this.setCrosshairVisible(!this.settings.crosshair);
+  /** Deja de escuchar las preferencias y vacía el HUD. */
+  dispose(): void {
+    this.unsubscribe();
+    this.root.replaceChildren();
   }
 
   /** Reacciona a los eventos: avisos de compra, golpes recibidos y cartel de oleada. */
@@ -177,7 +164,6 @@ export class Hud {
       switch (event.type) {
         case 'wave_start':
           this.bannerText.set(`OLEADA ${String(event.wave)}`);
-          this.banner.classList.remove('fallen');
           this.bannerUntil = now + BANNER_MS;
           break;
         case 'zombie_attack':
@@ -216,19 +202,16 @@ export class Hud {
     this.updateHealth(me);
     this.updateWeapons(me);
     this.updatePrompt(snapshot, me);
-    this.updateFallen(me, now);
 
     this.vignette.classList.toggle('hurt', now < this.hurtUntil);
-    if (this.wasAlive) {
-      this.banner.classList.toggle('visible', now < this.bannerUntil);
-    }
+    this.banner.classList.toggle('visible', now < this.bannerUntil);
     if (now >= this.messageUntil) {
       this.message.classList.add('hidden');
     }
   }
 
   private applyCrosshair(): void {
-    this.crosshair.classList.toggle('hidden', !this.settings.crosshair);
+    this.crosshair.classList.toggle('hidden', !this.settings.value.crosshair);
   }
 
   private say(text: string, kind: 'ok' | 'error', now: number): void {
@@ -306,15 +289,5 @@ export class Hud {
     const replaces = nearby.offer.kind === 'weapon' && nearby.offer.replaces;
     this.promptText.set(offerText(nearby.offer, replaces));
     this.prompt.classList.toggle('poor', me.points < nearby.offer.cost);
-  }
-
-  /** Mientras el jugador está caído muestra un cartel fijo. Las pantallas de resultados lo sustituirán. */
-  private updateFallen(me: PlayerSnapshot, now: number): void {
-    if (!me.alive && this.wasAlive) {
-      this.bannerText.set('HAS CAÍDO');
-      this.banner.classList.add('fallen', 'visible');
-      this.hurtUntil = now + HURT_MS;
-    }
-    this.wasAlive = me.alive;
   }
 }

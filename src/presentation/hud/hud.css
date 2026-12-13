@@ -89,10 +89,6 @@
   opacity: 1;
   transition: opacity 0.12s ease-out;
 }
-#hud .hud-banner.fallen {
-  color: #d83a3a;
-}
-
 /* Mira. */
 #hud .hud-crosshair {
   position: absolute;
@@ -242,4 +238,9 @@
   letter-spacing: 0.2em;
   color: #ffd75e;
   height: calc(var(--u) * 1.4);
+}
+
+/* Con un menú, la pausa o los resultados abiertos el HUD se esconde: no debe tapar sus textos. */
+#app:has(#screens.visible) #hud {
+  visibility: hidden;
 }

@@ -92,6 +92,18 @@ export class GameSession {
     return createSnapshot(this.world);
   }
 
+  /**
+   * Descarta el tiempo transcurrido hasta ahora. Se llama al reanudar tras una pausa: sin esto, la
+   * sesión intentaría recuperar el tiempo parado (hasta `MAX_CATCH_UP_SECONDS`) de golpe.
+   */
+  resync(): void {
+    const now = this.clock.now();
+    if (Number.isFinite(now)) {
+      this.lastTime = now;
+      this.accumulator = 0;
+    }
+  }
+
   /** Fracción del tick siguiente que ya ha transcurrido, de 0 a 1. */
   get alpha(): number {
     return Math.min(1, Math.max(0, this.accumulator / TICK_DT));

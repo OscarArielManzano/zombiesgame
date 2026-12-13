@@ -1,0 +1,161 @@
+/*
+ * Pantallas a pantalla completa: menú, opciones, pausa y resultados. Se ven sobre el juego con un
+ * fondo oscuro. Las medidas usan --u, el 1 % del ancho de la imagen del juego (igual que el HUD).
+ */
+#screens {
+  --u: min(1vw, 1.7778vh);
+  position: absolute;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.72);
+  font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+  font-size: calc(var(--u) * 1.6);
+  color: #f2f2f2;
+  user-select: none;
+}
+#screens.visible {
+  display: flex;
+  animation: screens-fade-in 0.5s ease-out;
+}
+@keyframes screens-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+#screens .hidden {
+  display: none;
+}
+
+#screens .screen {
+  width: calc(var(--u) * 46);
+  max-height: 96vh;
+  overflow: auto;
+  text-align: center;
+}
+
+#screens .screen-title {
+  margin: 0;
+  font-size: calc(var(--u) * 3.8);
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  white-space: nowrap;
+  text-shadow: 0 0 calc(var(--u) * 1) rgba(0, 0, 0, 0.9);
+}
+#screens .screen-results .screen-title {
+  color: #d83a3a;
+}
+#screens .screen-subtitle {
+  margin: calc(var(--u) * 0.6) 0 calc(var(--u) * 2.2);
+  opacity: 0.75;
+}
+
+#screens button {
+  display: block;
+  width: 100%;
+  margin: calc(var(--u) * 0.9) 0;
+  padding: calc(var(--u) * 1.2) calc(var(--u) * 2);
+  font: inherit;
+  font-size: calc(var(--u) * 1.9);
+  letter-spacing: 0.08em;
+  color: #eee;
+  background: #1c1c1e;
+  border: 1px solid #666;
+  border-radius: calc(var(--u) * 0.3);
+  cursor: pointer;
+}
+#screens button:hover,
+#screens button:focus-visible {
+  color: #ffd75e;
+  border-color: #ffd75e;
+  outline: none;
+}
+#screens button.primary {
+  background: #7a1c1c;
+  border-color: #c33;
+}
+#screens button.primary:hover,
+#screens button.primary:focus-visible {
+  background: #962323;
+}
+
+/* Controles del menú. */
+#screens .controls {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: calc(var(--u) * 0.35) calc(var(--u) * 1.6);
+  margin: calc(var(--u) * 2.4) 0 0;
+  padding: calc(var(--u) * 1.4) calc(var(--u) * 2);
+  font-size: calc(var(--u) * 1.3);
+  text-align: left;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: calc(var(--u) * 0.4);
+}
+#screens .controls dt {
+  color: #ffd75e;
+  font-weight: 600;
+}
+#screens .controls dd {
+  margin: 0;
+  opacity: 0.85;
+}
+
+/* Opciones. */
+#screens .option {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 1.2);
+  margin: calc(var(--u) * 3) 0 calc(var(--u) * 2);
+  padding: calc(var(--u) * 1.2) calc(var(--u) * 1.6);
+  text-align: left;
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: calc(var(--u) * 0.4);
+  cursor: pointer;
+}
+#screens .option input {
+  width: calc(var(--u) * 2);
+  height: calc(var(--u) * 2);
+  accent-color: #c33;
+}
+
+/* Resultados. */
+#screens .result-wave {
+  margin: calc(var(--u) * 2) 0 0;
+  font-size: calc(var(--u) * 3);
+  font-weight: 600;
+}
+#screens table.results {
+  width: 100%;
+  margin: 0 0 calc(var(--u) * 1.6);
+  border-collapse: collapse;
+}
+#screens table.results th,
+#screens table.results td {
+  padding: calc(var(--u) * 0.7) calc(var(--u) * 1);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+}
+#screens table.results th {
+  font-size: calc(var(--u) * 1.15);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+#screens table.results td:first-child,
+#screens table.results th:first-child {
+  text-align: left;
+}
+#screens table.results th:not(:first-child) {
+  text-align: right;
+}
+#screens table.results .num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+#screens table.results .points {
+  color: #ffd75e;
+  font-weight: 700;
+}
