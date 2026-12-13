@@ -67,9 +67,13 @@ export async function createGameApp(canvas: HTMLCanvasElement, options: GameAppO
   app.on('update', (dt: number) => {
     elapsedSeconds += dt;
   });
-  app.on('frameend', () => {
+  // El post-proceso dibuja en el back buffer. Debe ejecutarse durante el frame, después de que la
+  // cámara renderice a la textura. En 'frameend' el back buffer ya está presentado y destruido.
+  app.scene.on('postrender', () => {
     postProcess.setTime(elapsedSeconds);
     postProcess.render();
+  });
+  app.on('frameend', () => {
     options.onFrameEnd();
   });
 
