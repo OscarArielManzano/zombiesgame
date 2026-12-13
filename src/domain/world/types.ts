@@ -23,7 +23,7 @@ export interface Aabb {
   readonly max: Vec3;
 }
 
-export type WeaponKind = 'pistol' | 'shotgun' | 'smg' | 'assault_rifle';
+export type WeaponKind = 'glock18' | 'shotgun' | 'smg' | 'assault_rifle';
 
 /**
  * Estado de un arma que posee un jugador. Las estadísticas fijas (daño, cadencia, etc.) están en
@@ -63,8 +63,11 @@ export interface Player {
   /** Segundos desde el último daño recibido. Controla la regeneración. */
   readonly secondsSinceDamage: number;
   readonly points: number;
+  /** Armas que lleva el jugador. Como máximo `balance.player.maxWeapons`. */
   readonly weaponIds: readonly EntityId[];
   readonly activeWeaponId: EntityId | null;
+  /** Arma predeterminada: el jugador siempre la conserva y no se puede reemplazar. */
+  readonly defaultWeaponId: EntityId;
   readonly alive: boolean;
 }
 

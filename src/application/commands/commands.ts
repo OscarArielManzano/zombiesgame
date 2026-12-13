@@ -34,10 +34,16 @@ export interface ReloadCommand {
   readonly weaponId: EntityId;
 }
 
+export interface SwitchWeaponCommand {
+  readonly type: 'switch_weapon';
+  readonly playerId: EntityId;
+  readonly weaponId: EntityId;
+}
+
 export interface BuyCommand {
   readonly type: 'buy';
   readonly playerId: EntityId;
   readonly target: PurchaseTarget;
 }
 
-export type Command = MoveCommand | FireCommand | ReloadCommand | BuyCommand;
+export type Command = MoveCommand | FireCommand | ReloadCommand | SwitchWeaponCommand | BuyCommand;

@@ -6,6 +6,7 @@ import {
   zombieSpeedForWave,
 } from '../config/balance';
 import type { DomainEvent, StepResult } from '../events';
+import { distanceXZ } from '../math/vec3';
 import { nextInt } from '../rng';
 import { allocateEntityId } from '../world/world';
 import type { Vec3, WaveState, World, Zombie } from '../world/types';
@@ -28,7 +29,9 @@ function startWave(world: World, balance: Balance): StepResult {
 }
 
 function spawnZombie(world: World, balance: Balance): World {
-  const points = openSpawnPoints(world);
+  // Un punto ocupado por otro zombie no sirve: el nuevo esperaría a la siguiente comprobación.
+  const clearance = balance.zombie.body.halfWidth * 2;
+  const points = openSpawnPoints(world).filter((p) => !world.zombies.some((z) => distanceXZ(z.position, p) < clearance));
   if (points.length === 0) {
     return world;
   }

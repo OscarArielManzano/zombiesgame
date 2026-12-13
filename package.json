@@ -12,7 +12,8 @@
     "build": "tsc --noEmit && vite build",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "simulate": "vite build --ssr tools/simulate.ts --outDir .sim --logLevel warn && node .sim/simulate.js"
   },
   "dependencies": {
     "playcanvas": "^2.24.4"

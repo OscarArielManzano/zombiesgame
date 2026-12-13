@@ -1,8 +1,8 @@
 import { BALANCE, type Balance } from '../config/balance';
 import type { DomainEvent, PurchaseFailure, PurchaseItem, StepResult } from '../events';
 import { distancePointAabbXZ, distanceXZ } from '../math/vec3';
-import { findPlayer, giveWeapon, replacePlayer, replaceWeapon } from '../world/world';
-import type { EntityId, Player, World } from '../world/types';
+import { findPlayer, giveWeapon, removeWeapon, replacePlayer, replaceWeapon } from '../world/world';
+import type { EntityId, Player, WeaponKind, World } from '../world/types';
 
 /** Objetivo de una compra, según lo que el jugador tiene delante. */
 export type PurchaseTarget =
@@ -75,11 +75,35 @@ function buyFromWall(world: World, player: Player, wallBuyId: EntityId, balance:
     return accept(refilled, player.id, { kind: 'ammo', weaponKind: wallBuy.weaponKind }, cost);
   }
 
+  // Arma nueva. Con el máximo de armas se reemplaza una que no sea la predeterminada (requisito 6.5).
+  let victimId: EntityId | undefined;
+  if (player.weaponIds.length >= balance.player.maxWeapons) {
+    victimId = replaceableWeapon(player);
+    if (victimId === undefined) {
+      return reject(world, player.id, 'no_weapon_slot', cost);
+    }
+  }
   if (player.points < cost) {
     return reject(world, player.id, 'insufficient_points', cost);
   }
-  const bought = giveWeapon(charge(world, player, cost), player.id, wallBuy.weaponKind, balance);
-  return accept(bought.world, player.id, { kind: 'weapon', weaponKind: wallBuy.weaponKind }, cost);
+
+  let next = charge(world, player, cost);
+  let replaced: WeaponKind | null = null;
+  if (victimId !== undefined) {
+    replaced = world.weapons.find((w) => w.id === victimId)?.kind ?? null;
+    next = removeWeapon(next, player.id, victimId);
+  }
+  const bought = giveWeapon(next, player.id, wallBuy.weaponKind, balance);
+  return accept(bought.world, player.id, { kind: 'weapon', weaponKind: wallBuy.weaponKind, replaced }, cost);
+}
+
+/** Arma que se reemplaza al comprar otra: la activa si no es la predeterminada, si no la última extra. */
+function replaceableWeapon(player: Player): EntityId | undefined {
+  const extras = player.weaponIds.filter((id) => id !== player.defaultWeaponId);
+  if (player.activeWeaponId !== null && extras.includes(player.activeWeaponId)) {
+    return player.activeWeaponId;
+  }
+  return extras.at(-1);
 }
 
 /**

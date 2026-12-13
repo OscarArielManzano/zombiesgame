@@ -3,7 +3,7 @@ import type { EntityId, WeaponKind, World } from './world/types';
 /** Lo que se compró, para mostrarlo en la interfaz. */
 export type PurchaseItem =
   | { readonly kind: 'barrier'; readonly barrierId: EntityId }
-  | { readonly kind: 'weapon'; readonly weaponKind: WeaponKind }
+  | { readonly kind: 'weapon'; readonly weaponKind: WeaponKind; readonly replaced: WeaponKind | null }
   | { readonly kind: 'ammo'; readonly weaponKind: WeaponKind };
 
 /** Motivo de rechazo de una compra (requisito 4.4). */
@@ -13,12 +13,15 @@ export type PurchaseFailure =
   | 'too_far'
   | 'insufficient_points'
   | 'already_open'
-  | 'ammo_full';
+  | 'ammo_full'
+  /** Ya lleva el máximo de armas y no tiene ninguna que se pueda reemplazar. */
+  | 'no_weapon_slot';
 
 /** Eventos de dominio: datos, no llamadas a otras capas (design.md, sección 4). */
 export type DomainEvent =
   | { readonly type: 'shot'; readonly playerId: EntityId; readonly weaponId: EntityId; readonly weaponKind: WeaponKind }
   | { readonly type: 'reload_start'; readonly playerId: EntityId; readonly weaponId: EntityId }
+  | { readonly type: 'weapon_switched'; readonly playerId: EntityId; readonly weaponId: EntityId; readonly weaponKind: WeaponKind }
   | {
       readonly type: 'hit';
       readonly playerId: EntityId;
