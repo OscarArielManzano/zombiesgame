@@ -3,7 +3,7 @@ import type { WeaponKind } from '../world/types';
 /**
  * Valores de balance del juego (design.md, sección 4). Todos los números de oleadas, daño,
  * puntos y precios viven aquí. Son valores iniciales para ajustar jugando.
- * Unidades: metros, segundos, puntos de vida.
+ * Unidades: metros, segundos, radianes, puntos de vida.
  */
 
 export interface WeaponStats {
@@ -11,8 +11,12 @@ export interface WeaponStats {
   readonly magazineSize: number;
   /** Munición de reserva al comprar el arma. */
   readonly maxReserve: number;
-  /** Daño por impacto al cuerpo. */
+  /** Daño de cada perdigón al cuerpo. */
   readonly damage: number;
+  /** Perdigones por disparo. 1 para armas de bala única. */
+  readonly pellets: number;
+  /** Semiángulo del cono de dispersión, en radianes. Cada perdigón cae dentro del cono. */
+  readonly spread: number;
   /** Disparos por segundo. */
   readonly fireRate: number;
   /** Alcance máximo del raycast, en metros. */
@@ -25,26 +29,39 @@ export interface WeaponStats {
   readonly ammoCost: number;
 }
 
+/** Cuerpo de un personaje: caja con los pies en la posición. */
+export interface BodySize {
+  readonly halfWidth: number;
+  readonly height: number;
+}
+
 export interface Balance {
   readonly player: {
     readonly maxHealth: number;
     readonly walkSpeed: number;
     readonly sprintSpeed: number;
     readonly eyeHeight: number;
+    readonly body: BodySize;
     /** Segundos sin daño antes de empezar a regenerar (requisito 2.3). */
     readonly regenDelay: number;
     /** Vida recuperada por segundo al regenerar. */
     readonly regenPerSecond: number;
     readonly startingPoints: number;
     readonly startingWeapon: WeaponKind;
+    /** Distancia máxima para comprar en una barrera o un wall-buy. */
+    readonly buyRange: number;
   };
   readonly waves: {
+    /** Segundos antes de la primera oleada. */
+    readonly initialDelay: number;
     /** Zombies de la oleada 1. */
     readonly baseZombieCount: number;
     /** Zombies añadidos por cada oleada siguiente. */
     readonly zombieCountPerWave: number;
     /** Máximo de zombies vivos a la vez. El resto espera a que haya hueco. */
     readonly maxAliveZombies: number;
+    /** Segundos entre dos spawns. */
+    readonly spawnInterval: number;
     readonly baseZombieHealth: number;
     /** Vida añadida por oleada. */
     readonly zombieHealthPerWave: number;
@@ -57,16 +74,27 @@ export interface Balance {
     readonly referenceWave: number;
   };
   readonly zombie: {
+    readonly body: BodySize;
+    /** Altura desde los pies donde empieza la cabeza. */
+    readonly headBottom: number;
+    readonly headHalfWidth: number;
     readonly attackDamage: number;
     readonly attackRange: number;
     /** Segundos entre ataques (requisito 7.2). */
     readonly attackCooldown: number;
+  };
+  readonly ai: {
+    /** Tamaño de celda del grid de navegación, en metros. */
+    readonly navCellSize: number;
+    /** Segundos entre recálculos de camino de un zombie. */
+    readonly repathInterval: number;
   };
   readonly combat: {
     /** Multiplicador de daño en la cabeza (requisito 6.3). */
     readonly headshotMultiplier: number;
   };
   readonly points: {
+    /** Puntos por cada zombie impactado en un disparo, sin importar cuántos perdigones le den. */
     readonly perHit: number;
     readonly perKill: number;
     readonly perHeadshotKill: number;
@@ -84,15 +112,19 @@ export const BALANCE: Balance = {
     walkSpeed: 4.5,
     sprintSpeed: 7,
     eyeHeight: 1.7,
+    body: { halfWidth: 0.3, height: 1.8 },
     regenDelay: 4,
     regenPerSecond: 25,
     startingPoints: 500,
     startingWeapon: 'pistol',
+    buyRange: 1.5,
   },
   waves: {
+    initialDelay: 5,
     baseZombieCount: 6,
     zombieCountPerWave: 3,
     maxAliveZombies: 30,
+    spawnInterval: 1.5,
     baseZombieHealth: 150,
     zombieHealthPerWave: 100,
     baseZombieSpeed: 1.4,
@@ -102,9 +134,16 @@ export const BALANCE: Balance = {
     referenceWave: 10,
   },
   zombie: {
+    body: { halfWidth: 0.3, height: 1.8 },
+    headBottom: 1.5,
+    headHalfWidth: 0.15,
     attackDamage: 40,
     attackRange: 1.2,
     attackCooldown: 1,
+  },
+  ai: {
+    navCellSize: 0.5,
+    repathInterval: 0.5,
   },
   combat: {
     headshotMultiplier: 2.5,
@@ -122,6 +161,8 @@ export const BALANCE: Balance = {
       magazineSize: 8,
       maxReserve: 80,
       damage: 50,
+      pellets: 1,
+      spread: 0.005,
       fireRate: 4,
       range: 40,
       reloadTime: 1.5,
@@ -131,7 +172,9 @@ export const BALANCE: Balance = {
     shotgun: {
       magazineSize: 6,
       maxReserve: 54,
-      damage: 160,
+      damage: 30,
+      pellets: 8,
+      spread: 0.08,
       fireRate: 1.2,
       range: 12,
       reloadTime: 3,
@@ -142,6 +185,8 @@ export const BALANCE: Balance = {
       magazineSize: 30,
       maxReserve: 210,
       damage: 40,
+      pellets: 1,
+      spread: 0.02,
       fireRate: 12,
       range: 30,
       reloadTime: 2.2,
@@ -152,6 +197,8 @@ export const BALANCE: Balance = {
       magazineSize: 30,
       maxReserve: 240,
       damage: 70,
+      pellets: 1,
+      spread: 0.01,
       fireRate: 9,
       range: 80,
       reloadTime: 2.5,

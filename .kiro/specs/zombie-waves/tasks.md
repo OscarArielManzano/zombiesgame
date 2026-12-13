@@ -18,13 +18,13 @@ Las mediciones de rendimiento se hacen en Chrome sobre la GTX 1650 (4 GB), con l
 - [x] 1.1 Definir en `src/domain/world` los tipos `World`, `Player`, `Zombie`, `Zone`, `Barrier` y `Weapon` como datos planos con IDs numéricos. _Requisitos: 3.1, 6.2_
 - [x] 1.2 Crear `src/domain/config/balance.ts` con valores iniciales de oleadas, armas, puntos y precios. _Requisitos: 3.2, 4.1, 6.2_
 - [x] 1.3 Crear `src/domain/rng.ts`: generador con semilla cuyo estado vive dentro de `World`.
-- [ ] 1.4 Implementar el movimiento con colisión AABB en `src/domain/movement`. _Requisitos: 2.1_
-- [ ] 1.5 Implementar el disparo con raycast contra hitboxes y el daño por cabeza y cuerpo en `src/domain/combat`. _Requisitos: 6.3, 6.4_
-- [ ] 1.6 Implementar la máquina de estados de oleadas en `src/domain/waves`: esperando, en curso y pausa. _Requisitos: 3.1, 3.4_
-- [ ] 1.7 Implementar el grid de navegación generado desde el mapa, A*, persecución y ataque cuerpo a cuerpo con cooldown en `src/domain/ai`. _Requisitos: 7.1, 7.2, 7.3_
-- [ ] 1.8 Implementar puntos y compras en `src/domain/economy`, con validación y motivo de rechazo. _Requisitos: 4.1, 4.3, 4.4_
-- [ ] 1.9 Implementar la vida con regeneración tras un tiempo sin daño en `src/domain/world`. _Requisitos: 2.3_
-- [ ] 1.10 Definir los comandos como datos planos en `src/application/commands` (`move`, `fire`, `reload`, `buy`) y el método `GameSession.submit()` que los aplica. Es la preparación para el multijugador.
+- [x] 1.4 Implementar el movimiento con colisión AABB en `src/domain/movement`. _Requisitos: 2.1_
+- [x] 1.5 Implementar el disparo con raycast contra hitboxes y el daño por cabeza y cuerpo en `src/domain/combat`. _Requisitos: 6.3, 6.4_
+- [x] 1.6 Implementar la máquina de estados de oleadas en `src/domain/waves`: esperando, en curso y pausa. _Requisitos: 3.1, 3.4_
+- [x] 1.7 Implementar el grid de navegación generado desde el mapa, A*, persecución y ataque cuerpo a cuerpo con cooldown en `src/domain/ai`. _Requisitos: 7.1, 7.2, 7.3_
+- [x] 1.8 Implementar puntos y compras en `src/domain/economy`, con validación y motivo de rechazo. _Requisitos: 4.1, 4.3, 4.4_
+- [x] 1.9 Implementar la vida con regeneración tras un tiempo sin daño en `src/domain/world`. _Requisitos: 2.3_
+- [x] 1.10 Definir los comandos como datos planos en `src/application/commands` (`move`, `fire`, `reload`, `buy`) y el método `GameSession.submit()` que los aplica. Es la preparación para el multijugador.
 - [ ] 1.11 Implementar el bucle de tick fijo de 60 Hz en `GameSession`, con el puerto `Clock`. Publica eventos de dominio y un `Snapshot` de solo lectura. _Requisitos: 10.5 (preparación)_
 - [ ] 1.12 Definir los puertos en `src/application/ports`: `Renderer`, `InputSource`, `Clock` y `AudioPort`.
 - [ ] 1.13 **Verificación manual:** ejecutar una partida de 60 segundos de tiempo simulado sin render y revisar en consola los eventos de oleada. No se añaden tests automatizados salvo que los pidas.
