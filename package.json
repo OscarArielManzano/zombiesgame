@@ -1,0 +1,28 @@
+{
+  "name": "zombiesgame",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Zombie Waves: FPS de oleadas en navegador (PlayCanvas + TypeScript)",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "playcanvas": "^2.24.4"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.0",
+    "typescript": "~5.9.3",
+    "typescript-eslint": "^8.75.0",
+    "vite": "^8.4.2"
+  }
+}

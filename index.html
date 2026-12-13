@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Zombie Waves</title>
+    <link rel="icon" href="data:," />
+    <style>
+      html, body {
+        margin: 0;
+        height: 100%;
+        background: #000;
+        overflow: hidden;
+      }
+      #app {
+        position: relative;
+        width: 100vw;
+        height: 100vh;
+      }
+      /* Resolución interna 1280x720, mostrada a 1920x1080 mediante CSS. */
+      #game-canvas {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: 1920px;
+        height: 1080px;
+        transform: translate(-50%, -50%);
+        display: block;
+      }
+      #hud-stats {
+        position: absolute;
+        top: 8px;
+        left: 8px;
+        padding: 4px 8px;
+        font: 14px/1.3 monospace;
+        color: #9f9;
+        background: rgba(0, 0, 0, 0.5);
+        pointer-events: none;
+        white-space: pre;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="game-canvas" width="1280" height="720"></canvas>
+      <div id="hud-stats" aria-live="off"></div>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
