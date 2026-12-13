@@ -36,8 +36,8 @@ Las mediciones de rendimiento se hacen en Chrome sobre la GTX 1650 (4 GB), con l
 - [x] 2.3 Implementar el adaptador de entrada en `src/infrastructure/input`: teclado y ratón a comandos. _Requisitos: 2.1_
 - [x] 2.4 Implementar el adaptador `Renderer` en PlayCanvas: sincroniza el snapshot con entidades y usa un pool para los zombies. _Requisitos: 8.4_
 - [x] 2.5 Implementar la cámara en primera persona, con balanceo de arma y sacudida al moverse. _Requisitos: 2.1, 2.2_
-- [ ] 2.6 Crear las cuatro armas provisionales, con retroceso propio y sonido básico en `src/infrastructure/audio`. _Requisitos: 2.2, 6.1_
-- [ ] 2.7 Implementar el HUD en `src/presentation/hud`: vida, munición, puntos, oleada y mira desactivable. _Requisitos: 8.4_
+- [x] 2.6 Crear las cuatro armas provisionales, con retroceso propio y sonido básico en `src/infrastructure/audio`. _Requisitos: 2.2, 6.1_
+- [x] 2.7 Implementar el HUD en `src/presentation/hud`: vida, munición, puntos, oleada y mira desactivable. _Requisitos: 8.4_
 - [ ] 2.8 Implementar las pantallas de menú y resultados en `src/presentation/screens`. _Requisitos: 1.1, 1.6_
 - [ ] 2.9 Completar el flujo: oleada 1 hasta la muerte del jugador, con pantalla de resultados. _Requisitos: 3.4, 3.5_
 - [ ] 2.10 **Verificación manual:** oleada de referencia a 60 FPS en la GTX 1650. Si el tiempo de simulación supera 2 ms, mover `GameSession` a un Web Worker sin cambiar `domain`. Anotar el resultado en `docs/perf-log.md`. _Requisitos: 9.2_

@@ -1,9 +1,7 @@
 import type { Command } from '../../application/commands/commands';
 import type { InputSource } from '../../application/ports/input-source';
+import { findNearbyPurchase } from '../../application/nearby-purchase';
 import type { PlayerSnapshot, Snapshot } from '../../application/snapshot';
-import { BALANCE } from '../../domain/config/balance';
-import type { PurchaseTarget } from '../../domain/economy/economy';
-import { distancePointAabbXZ, distanceXZ } from '../../domain/math/vec3';
 import { lookDirection, MAX_PITCH } from '../../domain/movement/movement';
 import type { EntityId } from '../../domain/world/types';
 
@@ -147,9 +145,9 @@ export class KeyboardMouseInput implements InputSource {
     }
 
     if (this.buyRequested) {
-      const target = this.purchaseTarget(me, snapshot);
-      if (target) {
-        commands.push({ type: 'buy', playerId: this.playerId, target });
+      const nearby = findNearbyPurchase(snapshot, me);
+      if (nearby) {
+        commands.push({ type: 'buy', playerId: this.playerId, target: nearby.target });
       }
     }
 
@@ -183,31 +181,6 @@ export class KeyboardMouseInput implements InputSource {
       return weapon && weapon.id !== me.activeWeaponId ? weapon.id : null;
     }
     return me.weapons.find((w) => w.id !== me.activeWeaponId)?.id ?? null;
-  }
-
-  /** Barrera cerrada o wall-buy más cercano dentro del alcance de compra. */
-  private purchaseTarget(me: PlayerSnapshot, snapshot: Snapshot): PurchaseTarget | null {
-    const range = BALANCE.player.buyRange;
-    let best: PurchaseTarget | null = null;
-    let bestDistance = Infinity;
-    for (const barrier of snapshot.barriers) {
-      if (barrier.open) {
-        continue;
-      }
-      const d = distancePointAabbXZ(me.position, { min: barrier.min, max: barrier.max });
-      if (d <= range && d < bestDistance) {
-        best = { kind: 'barrier', barrierId: barrier.id };
-        bestDistance = d;
-      }
-    }
-    for (const wallBuy of snapshot.wallBuys) {
-      const d = distanceXZ(me.position, wallBuy.position);
-      if (d <= range && d < bestDistance) {
-        best = { kind: 'wall_buy', wallBuyId: wallBuy.id };
-        bestDistance = d;
-      }
-    }
-    return best;
   }
 
   private clearRequests(): void {

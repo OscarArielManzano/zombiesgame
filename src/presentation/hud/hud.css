@@ -1,0 +1,245 @@
+/*
+ * HUD mínimo (requisito 8.4). El contenedor ocupa exactamente la imagen del juego (16:9 dentro de
+ * la ventana) y todo se mide en --u, el 1 % del ancho de esa imagen, así que escala con ella.
+ */
+#hud {
+  --u: min(1vw, 1.7778vh);
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: min(100vw, 177.78vh);
+  height: min(100vh, 56.25vw);
+  font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+  font-weight: 600;
+  font-size: calc(var(--u) * 1.5);
+  line-height: 1.2;
+  color: #f2f2f2;
+  text-shadow: 0 0 calc(var(--u) * 0.4) rgba(0, 0, 0, 0.85);
+  pointer-events: none;
+  user-select: none;
+  overflow: hidden;
+}
+
+#hud .hidden {
+  display: none;
+}
+
+/* Destello rojo al recibir un golpe. */
+#hud .hud-vignette {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.35s ease-out;
+  background: radial-gradient(ellipse at center, rgba(160, 0, 0, 0) 45%, rgba(160, 0, 0, 0.75) 100%);
+}
+#hud .hud-vignette.hurt {
+  opacity: 1;
+  transition: none;
+}
+
+/* Oleada: arriba en el centro. */
+#hud .hud-wave {
+  position: absolute;
+  top: calc(var(--u) * 1.8);
+  left: 50%;
+  transform: translateX(-50%);
+  text-align: center;
+}
+#hud .hud-wave-number {
+  font-size: calc(var(--u) * 2.6);
+  letter-spacing: 0.12em;
+}
+#hud .hud-wave-info {
+  font-size: calc(var(--u) * 1.3);
+  opacity: 0.85;
+}
+
+/* Puntos: arriba a la derecha. */
+#hud .hud-points {
+  position: absolute;
+  top: calc(var(--u) * 1.8);
+  right: calc(var(--u) * 2.2);
+  text-align: right;
+}
+#hud .hud-points-label {
+  font-size: calc(var(--u) * 1.1);
+  letter-spacing: 0.15em;
+  opacity: 0.75;
+}
+#hud .hud-points-value {
+  font-size: calc(var(--u) * 3);
+  color: #ffd75e;
+}
+
+/* Cartel grande al empezar una oleada. */
+#hud .hud-banner {
+  position: absolute;
+  top: 24%;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: calc(var(--u) * 5);
+  letter-spacing: 0.2em;
+  color: #e8e8e8;
+  opacity: 0;
+  transition: opacity 0.5s ease-in;
+  white-space: nowrap;
+}
+#hud .hud-banner.visible {
+  opacity: 1;
+  transition: opacity 0.12s ease-out;
+}
+#hud .hud-banner.fallen {
+  color: #d83a3a;
+}
+
+/* Mira. */
+#hud .hud-crosshair {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+}
+#hud .hud-crosshair i {
+  position: absolute;
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 0 2px rgba(0, 0, 0, 0.9);
+}
+#hud .hud-crosshair .dot {
+  width: calc(var(--u) * 0.18);
+  height: calc(var(--u) * 0.18);
+  left: calc(var(--u) * -0.09);
+  top: calc(var(--u) * -0.09);
+  border-radius: 50%;
+}
+#hud .hud-crosshair .up,
+#hud .hud-crosshair .down {
+  width: calc(var(--u) * 0.14);
+  height: calc(var(--u) * 0.7);
+  left: calc(var(--u) * -0.07);
+}
+#hud .hud-crosshair .up {
+  top: calc(var(--u) * -1.15);
+}
+#hud .hud-crosshair .down {
+  top: calc(var(--u) * 0.45);
+}
+#hud .hud-crosshair .left,
+#hud .hud-crosshair .right {
+  width: calc(var(--u) * 0.7);
+  height: calc(var(--u) * 0.14);
+  top: calc(var(--u) * -0.07);
+}
+#hud .hud-crosshair .left {
+  left: calc(var(--u) * -1.15);
+}
+#hud .hud-crosshair .right {
+  left: calc(var(--u) * 0.45);
+}
+
+/* Mensajes y aviso de compra, bajo la mira. */
+#hud .hud-message,
+#hud .hud-prompt {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  text-align: center;
+  white-space: nowrap;
+  padding: calc(var(--u) * 0.4) calc(var(--u) * 1.2);
+  background: rgba(0, 0, 0, 0.55);
+  border-radius: calc(var(--u) * 0.4);
+}
+#hud .hud-prompt {
+  top: 62%;
+  font-size: calc(var(--u) * 1.6);
+}
+#hud .hud-prompt.poor {
+  color: #ff8a80;
+}
+#hud .hud-message {
+  top: 69%;
+  font-size: calc(var(--u) * 1.5);
+}
+#hud .hud-message.error {
+  color: #ff8a80;
+}
+#hud .hud-message.ok {
+  color: #9be58f;
+}
+
+/* Vida: abajo a la izquierda. */
+#hud .hud-health {
+  position: absolute;
+  left: calc(var(--u) * 2.2);
+  bottom: calc(var(--u) * 2);
+  width: calc(var(--u) * 22);
+}
+#hud .hud-health-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: calc(var(--u) * 1.1);
+  letter-spacing: 0.15em;
+  opacity: 0.85;
+}
+#hud .hud-health-track {
+  height: calc(var(--u) * 1.3);
+  margin-top: calc(var(--u) * 0.3);
+  background: rgba(0, 0, 0, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+}
+#hud .hud-health-fill {
+  height: 100%;
+  width: 100%;
+  background: #4fb36b;
+  transition: width 0.15s linear, background-color 0.3s;
+}
+#hud .hud-health.low .hud-health-fill {
+  background: #d83a3a;
+}
+#hud .hud-health.low .hud-health-value {
+  color: #ff8a80;
+}
+
+/* Armas y munición: abajo a la derecha. */
+#hud .hud-weapons {
+  position: absolute;
+  right: calc(var(--u) * 2.2);
+  bottom: calc(var(--u) * 2);
+  text-align: right;
+}
+#hud .hud-slots {
+  display: flex;
+  justify-content: flex-end;
+  gap: calc(var(--u) * 0.8);
+  margin-bottom: calc(var(--u) * 0.4);
+  font-size: calc(var(--u) * 1.2);
+}
+#hud .hud-slot {
+  padding: calc(var(--u) * 0.2) calc(var(--u) * 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(0, 0, 0, 0.4);
+  opacity: 0.6;
+}
+#hud .hud-slot.active {
+  opacity: 1;
+  border-color: #ffd75e;
+  color: #ffd75e;
+}
+#hud .hud-ammo {
+  font-size: calc(var(--u) * 3.6);
+  line-height: 1;
+}
+#hud .hud-ammo-reserve {
+  font-size: calc(var(--u) * 1.9);
+  opacity: 0.8;
+}
+#hud .hud-ammo.low .hud-ammo-magazine {
+  color: #ff8a80;
+}
+#hud .hud-reload {
+  font-size: calc(var(--u) * 1.2);
+  letter-spacing: 0.2em;
+  color: #ffd75e;
+  height: calc(var(--u) * 1.4);
+}
