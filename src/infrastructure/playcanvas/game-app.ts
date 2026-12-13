@@ -1,0 +1,79 @@
+import * as pc from 'playcanvas';
+import { POST_PROCESS_SETTINGS } from './post-process-config';
+import { PostProcessPass } from './post-process-pass';
+
+/** Resolución interna de render (requisito 9.1). */
+export const RENDER_WIDTH = 1280;
+export const RENDER_HEIGHT = 720;
+/** Tamaño en el que se muestra el canvas (requisito 9.1). */
+export const DISPLAY_WIDTH = 1920;
+export const DISPLAY_HEIGHT = 1080;
+
+export interface GameApp {
+  readonly app: pc.Application;
+  /** Backend gráfico activo: 'webgpu' o 'webgl2'. */
+  readonly deviceType: string;
+}
+
+export interface GameAppOptions {
+  /** Se llama al terminar cada frame, después del post-proceso. */
+  readonly onFrameEnd: () => void;
+}
+
+/**
+ * Crea la aplicación PlayCanvas con una escena vacía. La cámara renderiza a una textura de
+ * 1280x720 y un pase de pantalla completa aplica el post-proceso sobre el canvas de 1920x1080.
+ */
+export async function createGameApp(canvas: HTMLCanvasElement, options: GameAppOptions): Promise<GameApp> {
+  const device = await pc.createGraphicsDevice(canvas, {
+    deviceTypes: [pc.DEVICETYPE_WEBGPU, pc.DEVICETYPE_WEBGL2],
+    antialias: false,
+  });
+
+  const app = new pc.Application(canvas, { graphicsDevice: device });
+  app.setCanvasFillMode(pc.FILLMODE_NONE, DISPLAY_WIDTH, DISPLAY_HEIGHT);
+  app.setCanvasResolution(pc.RESOLUTION_FIXED, RENDER_WIDTH, RENDER_HEIGHT);
+
+  const sceneColor = new pc.Texture(device, {
+    name: 'scene-color',
+    width: RENDER_WIDTH,
+    height: RENDER_HEIGHT,
+    format: pc.PIXELFORMAT_RGBA8,
+    mipmaps: false,
+    minFilter: pc.FILTER_LINEAR,
+    magFilter: pc.FILTER_LINEAR,
+    addressU: pc.ADDRESS_CLAMP_TO_EDGE,
+    addressV: pc.ADDRESS_CLAMP_TO_EDGE,
+  });
+  const sceneTarget = new pc.RenderTarget({ colorBuffer: sceneColor, depth: true });
+
+  const cameraEntity = new pc.Entity('camera');
+  const camera = cameraEntity.addComponent('camera', {
+    clearColor: new pc.Color(0.02, 0.02, 0.025, 1),
+    fov: 70,
+    nearClip: 0.1,
+    farClip: 200,
+  });
+  if (!camera) {
+    throw new Error('No se pudo crear el componente de cámara');
+  }
+  camera.renderTarget = sceneTarget;
+  cameraEntity.setPosition(0, 1.7, 0);
+  app.root.addChild(cameraEntity);
+
+  const postProcess = new PostProcessPass(device, sceneColor, POST_PROCESS_SETTINGS);
+
+  let elapsedSeconds = 0;
+  app.on('update', (dt: number) => {
+    elapsedSeconds += dt;
+  });
+  app.on('frameend', () => {
+    postProcess.setTime(elapsedSeconds);
+    postProcess.render();
+    options.onFrameEnd();
+  });
+
+  app.start();
+
+  return { app, deviceType: device.deviceType };
+}
