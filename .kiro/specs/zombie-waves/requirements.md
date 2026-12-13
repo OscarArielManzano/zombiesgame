@@ -50,7 +50,7 @@ Juego de disparos en primera persona, con estilo visual realista tipo Bodycam y 
 3.2. La vida y la velocidad de los zombies aumentan por oleada según valores configurables.
 3.3. Los zombies aparecen solo en puntos de spawn de zonas abiertas.
 3.4. Cuando mueren todos los zombies de una oleada, hay una pausa corta y luego empieza la siguiente.
-3.5. La partida empieza en la zona inicial con una pistola.
+3.5. La partida empieza en la zona inicial con la Glock 18, el arma predeterminada.
 
 ### R4. Puntos y compras
 
@@ -68,16 +68,21 @@ Juego de disparos en primera persona, con estilo visual realista tipo Bodycam y 
 
 ### R6. Armas
 
-6.1. Hay cuatro armas en el MVP: pistola, escopeta, subfusil y fusil de asalto.
+6.1. Hay cuatro armas en el MVP: Glock 18 (pistola), escopeta, subfusil y fusil de asalto.
 6.2. Cada arma define en configuración su cargador, munición de reserva, daño, cadencia, alcance y tiempo de recarga.
 6.3. Un impacto en la cabeza multiplica el daño. El multiplicador es configurable.
 6.4. Los disparos se resuelven con un raycast contra los hitboxes de los zombies.
+6.5. El jugador lleva como máximo 2 armas: la predeterminada y una extra. La predeterminada nunca se pierde ni se reemplaza.
+6.6. Si el jugador compra un arma nueva con el máximo de armas, la extra se reemplaza. Si compra un arma que ya lleva, recibe munición.
+6.7. El jugador cambia entre sus armas con un comando de cambio de arma. Cambiar de arma cancela la recarga en curso.
+6.8. Cada arma define cuántos perdigones dispara por tiro y su dispersión. Cada perdigón se resuelve con su propio raycast.
 
 ### R7. Zombies
 
 7.1. Los zombies persiguen al jugador más cercano. Se mueven sobre una malla de navegación (grid o waypoints) generada desde el mapa.
 7.2. Un zombie ataca cuerpo a cuerpo cuando está en alcance, con un cooldown configurable.
 7.3. Los zombies no atraviesan barreras cerradas.
+7.4. Los zombies no se solapan entre sí ni con las paredes. Un zombie no aparece en un punto de spawn ocupado por otro.
 
 ### R8. Estilo visual realista
 

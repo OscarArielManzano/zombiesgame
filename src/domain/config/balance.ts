@@ -23,7 +23,7 @@ export interface WeaponStats {
   readonly range: number;
   /** Segundos de recarga. */
   readonly reloadTime: number;
-  /** Precio en el wall-buy. */
+  /** Precio del arma en el wall-buy. El arma predeterminada solo vende munición. */
   readonly wallBuyCost: number;
   /** Precio de rellenar la munición en el wall-buy. */
   readonly ammoCost: number;
@@ -47,7 +47,10 @@ export interface Balance {
     /** Vida recuperada por segundo al regenerar. */
     readonly regenPerSecond: number;
     readonly startingPoints: number;
+    /** Arma predeterminada. El jugador siempre la conserva (requisito 6.5). */
     readonly startingWeapon: WeaponKind;
+    /** Máximo de armas que lleva a la vez, contando la predeterminada (requisito 6.5). */
+    readonly maxWeapons: number;
     /** Distancia máxima para comprar en una barrera o un wall-buy. */
     readonly buyRange: number;
   };
@@ -116,7 +119,8 @@ export const BALANCE: Balance = {
     regenDelay: 4,
     regenPerSecond: 25,
     startingPoints: 500,
-    startingWeapon: 'pistol',
+    startingWeapon: 'glock18',
+    maxWeapons: 2,
     buyRange: 1.5,
   },
   waves: {
@@ -157,15 +161,16 @@ export const BALANCE: Balance = {
     barriers: [750, 1250],
   },
   weapons: {
-    pistol: {
-      magazineSize: 8,
-      maxReserve: 80,
-      damage: 50,
+    // Glock 18: pistola automática de cargador largo y daño bajo. Es el arma predeterminada.
+    glock18: {
+      magazineSize: 17,
+      maxReserve: 136,
+      damage: 35,
       pellets: 1,
-      spread: 0.005,
-      fireRate: 4,
-      range: 40,
-      reloadTime: 1.5,
+      spread: 0.015,
+      fireRate: 8,
+      range: 35,
+      reloadTime: 1.6,
       wallBuyCost: 500,
       ammoCost: 250,
     },

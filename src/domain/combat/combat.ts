@@ -72,6 +72,30 @@ function castPellet(
   return best;
 }
 
+/**
+ * Cambia el arma activa por otra que lleve el jugador. Cambiar cancela la recarga del arma que se
+ * guarda. Si el arma ya es la activa o no es del jugador, no hace nada.
+ */
+export function switchWeapon(world: World, playerId: EntityId, weaponId: EntityId): StepResult {
+  const player = findPlayer(world, playerId);
+  const target = findWeapon(world, weaponId);
+  if (!player?.alive || target?.ownerId !== playerId || !player.weaponIds.includes(weaponId)) {
+    return { world, events: [] };
+  }
+  if (player.activeWeaponId === weaponId) {
+    return { world, events: [] };
+  }
+  let next = replacePlayer(world, { ...player, activeWeaponId: weaponId });
+  const previous = player.activeWeaponId === null ? undefined : findWeapon(world, player.activeWeaponId);
+  if (previous && previous.reloadRemaining > 0) {
+    next = replaceWeapon(next, { ...previous, reloadRemaining: 0 });
+  }
+  return {
+    world: next,
+    events: [{ type: 'weapon_switched', playerId, weaponId, weaponKind: target.kind }],
+  };
+}
+
 /** Empieza la recarga si hay munición en reserva y el cargador no está lleno. */
 export function startReload(
   world: World,

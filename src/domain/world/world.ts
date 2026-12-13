@@ -42,7 +42,24 @@ export function replaceWeapon(world: World, weapon: Weapon): World {
   return { ...world, weapons: world.weapons.map((w) => (w.id === weapon.id ? weapon : w)) };
 }
 
-/** Crea un arma con el cargador y la reserva llenos, la añade al jugador y la deja activa. */
+/** Arma nueva con el cargador y la reserva llenos. */
+function createWeapon(id: EntityId, ownerId: EntityId, kind: WeaponKind, balance: Balance): Weapon {
+  const stats = balance.weapons[kind];
+  return {
+    id,
+    kind,
+    ownerId,
+    ammoInMagazine: stats.magazineSize,
+    ammoReserve: stats.maxReserve,
+    fireCooldown: 0,
+    reloadRemaining: 0,
+  };
+}
+
+/**
+ * Da un arma al jugador y la deja activa. No comprueba el límite de armas: la economía decide
+ * antes si hay hueco o qué arma se reemplaza (ver `economy.ts`).
+ */
 export function giveWeapon(
   world: World,
   playerId: EntityId,
@@ -54,16 +71,7 @@ export function giveWeapon(
     throw new Error('giveWeapon: jugador inexistente ' + String(playerId));
   }
   const allocated = allocateEntityId(world);
-  const stats = balance.weapons[kind];
-  const weapon: Weapon = {
-    id: allocated.id,
-    kind,
-    ownerId: playerId,
-    ammoInMagazine: stats.magazineSize,
-    ammoReserve: stats.maxReserve,
-    fireCooldown: 0,
-    reloadRemaining: 0,
-  };
+  const weapon = createWeapon(allocated.id, playerId, kind, balance);
   const withWeapon: World = { ...allocated.world, weapons: [...allocated.world.weapons, weapon] };
   const updatedPlayer: Player = {
     ...player,
@@ -73,15 +81,35 @@ export function giveWeapon(
   return { world: replacePlayer(withWeapon, updatedPlayer), weaponId: weapon.id };
 }
 
-/** Añade un jugador en `position` con los puntos iniciales y la pistola (requisito 3.5). */
+/**
+ * Quita un arma al jugador. Nunca quita el arma predeterminada. Si era la activa, la activa pasa
+ * a ser la predeterminada.
+ */
+export function removeWeapon(world: World, playerId: EntityId, weaponId: EntityId): World {
+  const player = findPlayer(world, playerId);
+  if (!player || weaponId === player.defaultWeaponId || !player.weaponIds.includes(weaponId)) {
+    return world;
+  }
+  const updatedPlayer: Player = {
+    ...player,
+    weaponIds: player.weaponIds.filter((id) => id !== weaponId),
+    activeWeaponId: player.activeWeaponId === weaponId ? player.defaultWeaponId : player.activeWeaponId,
+  };
+  const withoutWeapon: World = { ...world, weapons: world.weapons.filter((w) => w.id !== weaponId) };
+  return replacePlayer(withoutWeapon, updatedPlayer);
+}
+
+/** Añade un jugador en `position` con los puntos iniciales y el arma predeterminada (requisito 3.5). */
 export function addPlayer(
   world: World,
   position: Vec3,
   balance: Balance = BALANCE,
 ): { readonly world: World; readonly playerId: EntityId } {
-  const allocated = allocateEntityId(world);
+  const playerAlloc = allocateEntityId(world);
+  const weaponAlloc = allocateEntityId(playerAlloc.world);
+  const weapon = createWeapon(weaponAlloc.id, playerAlloc.id, balance.player.startingWeapon, balance);
   const player: Player = {
-    id: allocated.id,
+    id: playerAlloc.id,
     position,
     yaw: 0,
     pitch: 0,
@@ -90,11 +118,17 @@ export function addPlayer(
     maxHealth: balance.player.maxHealth,
     secondsSinceDamage: 0,
     points: balance.player.startingPoints,
-    weaponIds: [],
-    activeWeaponId: null,
+    weaponIds: [weapon.id],
+    activeWeaponId: weapon.id,
+    defaultWeaponId: weapon.id,
     alive: true,
   };
-  const withPlayer: World = { ...allocated.world, players: [...allocated.world.players, player] };
-  const armed = giveWeapon(withPlayer, player.id, balance.player.startingWeapon, balance);
-  return { world: armed.world, playerId: player.id };
+  return {
+    world: {
+      ...weaponAlloc.world,
+      players: [...weaponAlloc.world.players, player],
+      weapons: [...weaponAlloc.world.weapons, weapon],
+    },
+    playerId: player.id,
+  };
 }

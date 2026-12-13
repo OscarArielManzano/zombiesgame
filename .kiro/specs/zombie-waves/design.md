@@ -86,7 +86,7 @@ zombiesgame/
 
 Tres zonas para el bloqueo de la fase 2:
 
-1. **Recepción y pasillo principal:** zona inicial, con la pistola en un wall-buy.
+1. **Recepción y pasillo principal:** zona inicial, con un wall-buy de munición para la Glock 18.
 2. **Sala de experimentos:** detrás de la primera barrera. Tiene escopeta y subfusil.
 3. **Almacén de muestras:** detrás de la segunda barrera. Tiene el fusil de asalto y munición.
 

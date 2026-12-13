@@ -5,6 +5,7 @@ import { moveBody, solidBoxes } from '../movement/movement';
 import { damagePlayer } from '../world/health';
 import type { Player, Vec3, World, Zombie } from '../world/types';
 import { findPath } from './astar';
+import { separateZombies } from './separation';
 import { cellCenter, cellIndexAt, passableCells } from './nav-grid';
 
 /** Distancia a la que un zombie da por alcanzada una celda del camino, en fracción de celda. */
@@ -35,7 +36,8 @@ function yawTowards(from: Vec3, to: Vec3, fallback: number): number {
 /**
  * Avanza a los zombies (requisitos 7.1, 7.2 y 7.3): cada uno persigue al jugador vivo más cercano
  * por el grid de navegación y ataca cuerpo a cuerpo cuando está en alcance, con cooldown.
- * Las barreras cerradas bloquean tanto el camino como el movimiento.
+ * Las barreras cerradas bloquean tanto el camino como el movimiento, y los zombies no se
+ * solapan entre sí (requisito 7.4).
  */
 export function updateZombies(world: World, dt: number, balance: Balance = BALANCE): StepResult {
   if (world.zombies.length === 0) {
@@ -115,7 +117,11 @@ export function updateZombies(world: World, dt: number, balance: Balance = BALAN
   });
 
   return {
-    world: { ...world, zombies, players: world.players.map((p) => players.get(p.id) ?? p) },
+    world: {
+      ...world,
+      zombies: separateZombies(zombies, solids, balance.zombie.body),
+      players: world.players.map((p) => players.get(p.id) ?? p),
+    },
     events,
   };
 }
