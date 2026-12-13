@@ -76,6 +76,11 @@ export class FirstPersonCamera {
     camera.addChild(this.weapon);
   }
 
+  /** Quita el arma de la cámara. La cámara en sí es de la aplicación y sigue existiendo. */
+  dispose(): void {
+    this.weapon.destroy();
+  }
+
   /** Velocidad horizontal suavizada del jugador, en metros por segundo. */
   get movementSpeed(): number {
     return this.speed;

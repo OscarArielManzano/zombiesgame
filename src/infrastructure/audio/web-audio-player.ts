@@ -43,7 +43,7 @@ const SILENCE = 0.0001;
  * marcha, los eventos se descartan en lugar de acumularse y sonar todos de golpe después.
  */
 export class WebAudioPlayer implements AudioPort {
-  private readonly localPlayerId: EntityId;
+  private localPlayerId: EntityId;
   private readonly volume: number;
   private context: AudioContext | null = null;
   private master: GainNode | null = null;
@@ -53,6 +53,11 @@ export class WebAudioPlayer implements AudioPort {
   constructor(options: WebAudioPlayerOptions) {
     this.localPlayerId = options.localPlayerId;
     this.volume = Math.min(1, Math.max(0, options.volume ?? 0.6));
+  }
+
+  /** Cambia el jugador local. El contexto de audio se comparte entre partidas. */
+  setLocalPlayer(playerId: EntityId): void {
+    this.localPlayerId = playerId;
   }
 
   /** Crea el contexto de audio si hace falta y lo reanuda. Llamar desde un gesto del usuario. */

@@ -86,6 +86,22 @@ export class KeyboardMouseInput implements InputSource {
     window.addEventListener('blur', this.onBlur);
   }
 
+  /**
+   * Pide capturar el ratón. Debe llamarse desde un gesto del usuario, como un clic en un botón.
+   * Devuelve false si el navegador la rechaza, para que quien llama muestre la pausa.
+   */
+  capture(): Promise<boolean> {
+    try {
+      // En algunos navegadores devuelve una promesa y en otros nada: Promise.resolve cubre ambos casos.
+      return Promise.resolve(this.canvas.requestPointerLock()).then(
+        () => true,
+        () => false,
+      );
+    } catch {
+      return Promise.resolve(false);
+    }
+  }
+
   /** Quita todos los oyentes. */
   dispose(): void {
     document.removeEventListener('keydown', this.onKeyDown);
@@ -237,7 +253,7 @@ export class KeyboardMouseInput implements InputSource {
     }
     if (!this.locked) {
       if (event.target === this.canvas) {
-        void this.canvas.requestPointerLock();
+        void this.capture();
       }
       return;
     }

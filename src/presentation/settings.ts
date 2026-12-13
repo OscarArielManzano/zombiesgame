@@ -50,3 +50,38 @@ function browserStorage(): SettingsStorage | null {
     return null;
   }
 }
+
+/**
+ * Preferencias compartidas por todas las pantallas. Guarda cada cambio y avisa a quien escucha, así
+ * el menú de opciones y el HUD ven siempre el mismo valor de la mira.
+ */
+export class SettingsStore {
+  private current: Settings;
+  private readonly storage: SettingsStorage | null;
+  private readonly listeners = new Set<(settings: Settings) => void>();
+
+  constructor(storage: SettingsStorage | null = browserStorage()) {
+    this.storage = storage;
+    this.current = loadSettings(storage);
+  }
+
+  get value(): Settings {
+    return this.current;
+  }
+
+  update(patch: Partial<Settings>): void {
+    this.current = { ...this.current, ...patch };
+    saveSettings(this.current, this.storage);
+    for (const listener of this.listeners) {
+      listener(this.current);
+    }
+  }
+
+  /** Registra un oyente de cambios. Devuelve la función que lo da de baja. */
+  subscribe(listener: (settings: Settings) => void): () => void {
+    this.listeners.add(listener);
+    return () => {
+      this.listeners.delete(listener);
+    };
+  }
+}
