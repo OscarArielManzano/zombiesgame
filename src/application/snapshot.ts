@@ -81,11 +81,52 @@ export interface Snapshot {
   readonly gameOver: boolean;
 }
 
+/** Estado anterior y fracción de tick transcurrida, para dibujar entre dos ticks (ver `createSnapshot`). */
+export interface Interpolation {
+  /** Mundo antes del último tick. */
+  readonly previous: World;
+  /** De 0 (estado anterior) a 1 (estado actual). */
+  readonly alpha: number;
+}
+
+/** Si una entidad se movió más que esto entre dos ticks, se trata como un salto y no se interpola. */
+const MAX_INTERPOLATED_DISTANCE = 3;
+
 const copyVec = (v: Vec3): Vec3 => ({ x: v.x, y: v.y, z: v.z });
 
-/** Copia el estado visible del mundo a un snapshot nuevo. */
-export function createSnapshot(world: World): Snapshot {
+function lerpVec(previous: Vec3 | undefined, current: Vec3, alpha: number): Vec3 {
+  if (!previous || Math.hypot(current.x - previous.x, current.z - previous.z) > MAX_INTERPOLATED_DISTANCE) {
+    return copyVec(current);
+  }
+  return {
+    x: previous.x + (current.x - previous.x) * alpha,
+    y: previous.y + (current.y - previous.y) * alpha,
+    z: previous.z + (current.z - previous.z) * alpha,
+  };
+}
+
+/** Interpola entre dos ángulos por el camino corto. */
+function lerpAngle(previous: number | undefined, current: number, alpha: number): number {
+  if (previous === undefined) {
+    return current;
+  }
+  const twoPi = Math.PI * 2;
+  const delta = ((((current - previous + Math.PI) % twoPi) + twoPi) % twoPi) - Math.PI;
+  return previous + delta * alpha;
+}
+
+/**
+ * Copia el estado visible del mundo a un snapshot nuevo.
+ *
+ * Con `interpolation`, las posiciones de jugadores y zombies (y la orientación de los zombies) se
+ * mezclan con las del tick anterior. Así el renderer dibuja movimiento fluido en pantallas que no
+ * van a 60 Hz. La mirada del jugador (yaw y pitch) no se interpola, para no retrasar el ratón.
+ */
+export function createSnapshot(world: World, interpolation?: Interpolation): Snapshot {
   const { wave } = world;
+  const alpha = interpolation ? Math.min(1, Math.max(0, interpolation.alpha)) : 1;
+  const previousPlayers = new Map(interpolation?.previous.players.map((p) => [p.id, p]));
+  const previousZombies = new Map(interpolation?.previous.zombies.map((z) => [z.id, z]));
   return {
     tick: world.tick,
     wave: {
@@ -96,7 +137,7 @@ export function createSnapshot(world: World): Snapshot {
     },
     players: world.players.map((p) => ({
       id: p.id,
-      position: copyVec(p.position),
+      position: lerpVec(previousPlayers.get(p.id)?.position, p.position, alpha),
       yaw: p.yaw,
       pitch: p.pitch,
       health: p.health,
@@ -117,8 +158,8 @@ export function createSnapshot(world: World): Snapshot {
     })),
     zombies: world.zombies.map((z) => ({
       id: z.id,
-      position: copyVec(z.position),
-      yaw: z.yaw,
+      position: lerpVec(previousZombies.get(z.id)?.position, z.position, alpha),
+      yaw: lerpAngle(previousZombies.get(z.id)?.yaw, z.yaw, alpha),
       health: z.health,
       maxHealth: z.maxHealth,
     })),

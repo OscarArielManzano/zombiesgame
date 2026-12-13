@@ -5,18 +5,17 @@
  * Uso:  npm run simulate                 60 s de tiempo simulado, semilla 42
  *       npm run simulate -- 120 7        120 s, semilla 7
  *
- * El mapa es una arena provisional de 20x20 con dos zonas y una barrera. El laboratorio real se
- * define en la fase 2 (src/domain/map).
+ * Usa el laboratorio real (src/domain/map). El jugador automático se queda en el punto de aparición,
+ * así que solo se enfrenta a los zombies de la zona inicial.
  */
-import { buildNavGrid } from '../src/domain/ai/nav-grid';
 import type { Clock } from '../src/application/ports/clock';
 import type { Command } from '../src/application/commands/commands';
 import { GameSession, TICK_DT } from '../src/application/session/game-session';
 import type { Snapshot } from '../src/application/snapshot';
 import { BALANCE } from '../src/domain/config/balance';
 import type { DomainEvent } from '../src/domain/events';
-import type { Aabb, World } from '../src/domain/world/types';
-import { addPlayer, createWorld } from '../src/domain/world/world';
+import { createWorldFromMap, spawnPlayer } from '../src/domain/map/build-world';
+import { LABORATORY } from '../src/domain/map/laboratory';
 
 /** Solo se usa `argv`. Se declara aquí para no añadir `@types/node` al proyecto del navegador. */
 declare const process: { readonly argv: readonly string[] };
@@ -30,45 +29,6 @@ class ManualClock implements Clock {
   advance(delta: number): void {
     this.seconds += delta;
   }
-}
-
-const box = (x0: number, z0: number, x1: number, z1: number): Aabb => ({
-  min: { x: x0, y: 0, z: z0 },
-  max: { x: x1, y: 3, z: z1 },
-});
-
-/** Arena de 20x20 partida en z = 0. Zona 1 (z > 0) abierta, zona 2 (z < 0) tras una barrera. */
-function buildArena(seed: number): { world: World; playerId: number } {
-  const base = createWorld(seed);
-  const walls = [
-    box(-10.5, -10.5, 10.5, -10),
-    box(-10.5, 10, 10.5, 10.5),
-    box(-10.5, -10, -10, 10),
-    box(10, -10, 10.5, 10),
-    box(-10, -0.25, -1, 0.25),
-    box(1, -0.25, 10, 0.25),
-  ];
-  const barriers = [
-    { id: 3, zoneAId: 1, zoneBId: 2, cost: BALANCE.prices.barriers[0] ?? 750, open: false, bounds: box(-1, -0.25, 1, 0.25) },
-  ];
-  const world: World = {
-    ...base,
-    nextEntityId: 10,
-    walls,
-    barriers,
-    zones: [
-      { id: 1, name: 'Recepción', open: true, spawnPoints: [{ x: 8, y: 0, z: 8 }, { x: -8, y: 0, z: 8 }] },
-      { id: 2, name: 'Experimentos', open: false, spawnPoints: [{ x: 0, y: 0, z: -8 }] },
-    ],
-    wallBuys: [{ id: 4, weaponKind: 'shotgun', zoneId: 1, position: { x: 3, y: 0, z: 5 } }],
-    navGrid: buildNavGrid(walls, barriers, {
-      bounds: box(-10, -10, 10, 10),
-      cellSize: BALANCE.ai.navCellSize,
-      agent: BALANCE.zombie.body,
-    }),
-  };
-  const added = addPlayer(world, { x: 0, y: 0, z: 5 });
-  return { world: added.world, playerId: added.playerId };
 }
 
 /** Jugador automático: dispara a la cabeza del zombie más cercano. Solo lee el snapshot. */
@@ -110,9 +70,10 @@ function main(): void {
     throw new Error('Uso: npm run simulate -- [segundos] [semilla]');
   }
 
-  const { world, playerId } = buildArena(seed);
+  const spawned = spawnPlayer(createWorldFromMap(LABORATORY, seed), LABORATORY);
+  const playerId = spawned.playerId;
   const clock = new ManualClock();
-  const session = new GameSession(world, clock);
+  const session = new GameSession(spawned.world, clock);
 
   const totals = { shots: 0, hits: 0, kills: 0, headshots: 0, reloads: 0, attacks: 0 };
   let waveKills = 0;

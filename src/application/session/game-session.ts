@@ -65,6 +65,8 @@ export type SessionListener = (snapshot: Snapshot, events: readonly DomainEvent[
  */
 export class GameSession {
   private world: World;
+  /** Mundo antes del último tick. Es inmutable, así que guardarlo no cuesta una copia. */
+  private previousWorld: World;
   private readonly balance: Balance;
   private readonly clock: Clock;
   private readonly listeners = new Set<SessionListener>();
@@ -74,6 +76,7 @@ export class GameSession {
 
   constructor(world: World, clock: Clock, balance: Balance = BALANCE) {
     this.world = world;
+    this.previousWorld = world;
     this.clock = clock;
     this.balance = balance;
     this.lastTime = clock.now();
@@ -87,6 +90,19 @@ export class GameSession {
   /** Snapshot del estado actual. */
   get snapshot(): Snapshot {
     return createSnapshot(this.world);
+  }
+
+  /** Fracción del tick siguiente que ya ha transcurrido, de 0 a 1. */
+  get alpha(): number {
+    return Math.min(1, Math.max(0, this.accumulator / TICK_DT));
+  }
+
+  /**
+   * Snapshot para dibujar: igual que `snapshot`, pero con las posiciones interpoladas entre el tick
+   * anterior y el actual según `alpha`. Se llama una vez por frame desde el bucle principal.
+   */
+  get renderSnapshot(): Snapshot {
+    return createSnapshot(this.world, { previous: this.previousWorld, alpha: this.alpha });
   }
 
   /** Registra un oyente de ticks. Devuelve la función que lo da de baja. */
@@ -128,6 +144,7 @@ export class GameSession {
 
   private step(): void {
     const result = tick(this.world, TICK_DT, this.balance);
+    this.previousWorld = this.world;
     this.world = result.world;
     const events = this.pendingEvents.length === 0 ? result.events : [...this.pendingEvents, ...result.events];
     this.pendingEvents = [];

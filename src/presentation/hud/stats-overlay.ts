@@ -12,9 +12,15 @@ export class StatsOverlay {
   private frameTimeSumMs = 0;
   private windowStart: number | null = null;
   private backendLabel = '';
+  private details = '';
 
   constructor(element: HTMLElement) {
     this.element = element;
+  }
+
+  /** Líneas de diagnóstico que se añaden al final. El HUD del juego (tarea 2.7) las sustituirá. */
+  setDetails(text: string): void {
+    this.details = text;
   }
 
   /** Indica el backend gráfico activo, por ejemplo 'WEBGPU' o 'WEBGL2'. */
@@ -43,7 +49,8 @@ export class StatsOverlay {
       const avgFrameMs = this.frameTimeSumMs / this.frameCount;
       const fps = 1000 / avgFrameMs;
       const backend = this.backendLabel ? `\n${this.backendLabel}` : '';
-      this.element.textContent = `FPS ${fps.toFixed(1)}\nFrame ${avgFrameMs.toFixed(2)} ms${backend}`;
+      const details = this.details ? `\n${this.details}` : '';
+      this.element.textContent = `FPS ${fps.toFixed(1)}\nFrame ${avgFrameMs.toFixed(2)} ms${backend}${details}`;
       this.frameCount = 0;
       this.frameTimeSumMs = 0;
       this.windowStart = now;
