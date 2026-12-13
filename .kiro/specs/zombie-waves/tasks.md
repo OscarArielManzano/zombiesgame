@@ -31,11 +31,11 @@ Las mediciones de rendimiento se hacen en Chrome sobre la GTX 1650 (4 GB), con l
 
 ## Fase 2. Un jugador jugable
 
-- [ ] 2.1 Definir el laboratorio en `src/domain/map`: 3 zonas, 2 barreras, spawns y wall-buys. _Requisitos: 5.1, 5.3, 8.5_
-- [ ] 2.2 Generar la geometría provisional del laboratorio en `src/infrastructure/playcanvas` a partir de `src/domain/map`. _Requisitos: 8.5_
-- [ ] 2.3 Implementar el adaptador de entrada en `src/infrastructure/input`: teclado y ratón a comandos. _Requisitos: 2.1_
-- [ ] 2.4 Implementar el adaptador `Renderer` en PlayCanvas: sincroniza el snapshot con entidades y usa un pool para los zombies. _Requisitos: 8.4_
-- [ ] 2.5 Implementar la cámara en primera persona, con balanceo de arma y sacudida al moverse. _Requisitos: 2.1, 2.2_
+- [x] 2.1 Definir el laboratorio en `src/domain/map`: 3 zonas, 2 barreras, spawns y wall-buys. _Requisitos: 5.1, 5.3, 8.5_
+- [x] 2.2 Generar la geometría provisional del laboratorio en `src/infrastructure/playcanvas` a partir de `src/domain/map`. _Requisitos: 8.5_
+- [x] 2.3 Implementar el adaptador de entrada en `src/infrastructure/input`: teclado y ratón a comandos. _Requisitos: 2.1_
+- [x] 2.4 Implementar el adaptador `Renderer` en PlayCanvas: sincroniza el snapshot con entidades y usa un pool para los zombies. _Requisitos: 8.4_
+- [x] 2.5 Implementar la cámara en primera persona, con balanceo de arma y sacudida al moverse. _Requisitos: 2.1, 2.2_
 - [ ] 2.6 Crear las cuatro armas provisionales, con retroceso propio y sonido básico en `src/infrastructure/audio`. _Requisitos: 2.2, 6.1_
 - [ ] 2.7 Implementar el HUD en `src/presentation/hud`: vida, munición, puntos, oleada y mira desactivable. _Requisitos: 8.4_
 - [ ] 2.8 Implementar las pantallas de menú y resultados en `src/presentation/screens`. _Requisitos: 1.1, 1.6_

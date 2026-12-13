@@ -97,6 +97,7 @@ Los nombres y la distribución son propuestas. Se ajustan cuando haya planos.
 - **`GameSession`:** guarda el `World`, recibe comandos con `submit(command)` y avanza la simulación a paso fijo de 60 Hz usando el puerto `Clock`. Después de cada tick publica un `Snapshot` y los eventos.
 - **Comandos:** datos planos, por ejemplo `{ type: "fire", weaponId, dirX, dirY, dirZ }`. Ninguno contiene funciones.
 - **Snapshot:** copia de solo lectura del estado que necesitan el renderer y el HUD. No expone objetos internos del dominio.
+- **Interpolación:** la simulación va a 60 Hz y la pantalla puede ir a otra frecuencia. `GameSession.renderSnapshot` mezcla las posiciones del tick anterior y del actual según la fracción de tick transcurrida. La mirada del jugador no se interpola, para no retrasar el ratón.
 - **Puertos:**
   - `Renderer`: recibe snapshots y los dibuja.
   - `InputSource`: entrega comandos de la acción del jugador.
@@ -106,7 +107,7 @@ Los nombres y la distribución son propuestas. Se ajustan cuando haya planos.
 ## 6. Infraestructura y presentación
 
 - **`infrastructure/playcanvas`:** implementa `Renderer`. Crea entidades una vez y las reutiliza con un pool. Los zombies no se crean ni destruyen durante la partida.
-- **Resolución:** el canvas tiene resolución interna de 1280x720 y tamaño CSS de 1920x1080. El navegador hace el escalado. Un shader de escalado se puede añadir después si la imagen se ve blanda.
+- **Resolución:** el canvas tiene resolución interna de 1280x720 y se muestra a 1920x1080 si la ventana lo permite. En ventanas más pequeñas se reduce conservando la proporción 16:9, sin recortar. El navegador hace el escalado. Un shader de escalado se puede añadir después si la imagen se ve blanda.
 - **Post-proceso:** pase final con fisheye, aberración cromática, grano y viñeteo. Cada efecto tiene un parámetro en configuración.
 - **`presentation`:** lee el snapshot y dibuja el HUD con DOM. La mira se puede desactivar en opciones.
 
