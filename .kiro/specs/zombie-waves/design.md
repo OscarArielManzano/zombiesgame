@@ -109,7 +109,10 @@ Los nombres y la distribución son propuestas. Se ajustan cuando haya planos.
 - **`infrastructure/playcanvas`:** implementa `Renderer`. Crea entidades una vez y las reutiliza con un pool. Los zombies no se crean ni destruyen durante la partida.
 - **Resolución:** el canvas tiene resolución interna de 1280x720 y se muestra a 1920x1080 si la ventana lo permite. En ventanas más pequeñas se reduce conservando la proporción 16:9, sin recortar. El navegador hace el escalado. Un shader de escalado se puede añadir después si la imagen se ve blanda.
 - **Post-proceso:** pase final con fisheye, aberración cromática, grano y viñeteo. Cada efecto tiene un parámetro en configuración.
-- **`presentation`:** lee el snapshot y dibuja el HUD con DOM. La mira se puede desactivar en opciones.
+- **`presentation`:** lee el snapshot y dibuja el HUD con DOM. La mira se puede desactivar en opciones y la preferencia se guarda en `localStorage`. El HUD avisa de lo que se puede comprar al alcance y explica por qué se rechaza una compra.
+- **Efectos de un instante:** el puerto `Renderer` recibe también los eventos de cada tick (`handleEvents`) para el retroceso y el fogonazo del arma, que no se deducen del estado. El retroceso de cada arma está en `infrastructure/playcanvas/weapon-view-config.ts` y es solo visual.
+- **Audio:** `infrastructure/audio` sintetiza los sonidos con WebAudio (ruido filtrado y tonos), sin archivos. El contexto se crea al primer gesto del usuario, al capturar el ratón.
+- **Opciones de depuración:** con `?debug` en la URL, `?debug&points=5000&weapons=shotgun` da puntos y armas al empezar, y se muestra una línea de diagnóstico. Sin `debug` se ignoran.
 
 ## 7. Preparación para el multijugador
 

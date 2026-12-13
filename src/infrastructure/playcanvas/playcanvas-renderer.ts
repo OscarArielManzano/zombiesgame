@@ -2,6 +2,7 @@ import * as pc from 'playcanvas';
 import type { Renderer } from '../../application/ports/renderer';
 import type { Snapshot } from '../../application/snapshot';
 import { BALANCE } from '../../domain/config/balance';
+import type { DomainEvent } from '../../domain/events';
 import type { MapDefinition } from '../../domain/map/map-types';
 import type { EntityId } from '../../domain/world/types';
 import { BarrierViews, WallBuyViews } from './dynamic-props';
@@ -45,7 +46,7 @@ export class PlayCanvasRenderer implements Renderer {
     this.mapRoot = buildMapGeometry(options.app, options.map, this.materials);
     this.root = new pc.Entity('dynamic');
     options.app.root.addChild(this.root);
-    this.camera = new FirstPersonCamera(options.camera, this.materials.gun);
+    this.camera = new FirstPersonCamera(options.camera, this.materials);
     this.zombies = new ZombiePool(this.root, this.materials, BALANCE.waves.maxAliveZombies);
     this.barriers = new BarrierViews(this.root, this.materials);
     this.wallBuys = new WallBuyViews(this.root, this.materials);
@@ -68,6 +69,15 @@ export class PlayCanvasRenderer implements Renderer {
     this.zombies.sync(snapshot.zombies);
     this.barriers.sync(snapshot.barriers);
     this.wallBuys.sync(snapshot.wallBuys);
+  }
+
+  /** Aplica el retroceso y el fogonazo cuando el jugador local dispara. */
+  handleEvents(events: readonly DomainEvent[]): void {
+    for (const event of events) {
+      if (event.type === 'shot' && event.playerId === this.localPlayerId) {
+        this.camera.kick(event.weaponKind);
+      }
+    }
   }
 
   dispose(): void {

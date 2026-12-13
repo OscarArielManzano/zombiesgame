@@ -53,7 +53,11 @@ export class LabMaterials {
   readonly zombieBody = standardMaterial('zombie-body', [0.32, 0.45, 0.3], { gloss: 0.2 });
   readonly zombieHead = standardMaterial('zombie-head', [0.55, 0.65, 0.45], { gloss: 0.25 });
   readonly zombieArm = standardMaterial('zombie-arm', [0.4, 0.52, 0.34], { gloss: 0.2 });
-  readonly gun = standardMaterial('gun', [0.1, 0.1, 0.12], { metalness: 0.85, gloss: 0.6 });
+  // Sin mapa de entorno, un metal muy brillante se ve negro. Se deja poco metálico para que se lean las piezas.
+  readonly gun = standardMaterial('gun', [0.32, 0.34, 0.38], { metalness: 0.15, gloss: 0.55 });
+  /** Plástico o culata de las armas. */
+  readonly gunGrip = standardMaterial('gun-grip', [0.42, 0.3, 0.2], { gloss: 0.25 });
+  readonly muzzleFlash = standardMaterial('muzzle-flash', [1, 0.85, 0.4], { emissive: [1, 0.8, 0.3] });
 
   private readonly solids: Readonly<Record<SolidKind, pc.StandardMaterial>> = {
     wall: standardMaterial('wall', [0.62, 0.65, 0.68], { metalness: 0.5, gloss: 0.45 }),
@@ -101,6 +105,8 @@ export class LabMaterials {
       this.zombieHead,
       this.zombieArm,
       this.gun,
+      this.gunGrip,
+      this.muzzleFlash,
       ...Object.values(this.solids),
       ...Object.values(this.wallBuys),
     ];
