@@ -27,6 +27,7 @@ const CONTROLS: readonly (readonly [keys: string, action: string])[] = [
   ['R', 'Recargar'],
   ['E', 'Comprar (puertas, armas y munición)'],
   ['1 · 2 · Q · rueda', 'Cambiar de arma'],
+  ['F', 'Encender o apagar la linterna'],
   ['X', 'Mostrar u ocultar la mira'],
   ['Esc', 'Pausa'],
 ];

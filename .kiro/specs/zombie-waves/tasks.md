@@ -4,6 +4,10 @@ Las tareas se ejecutan en orden. Cada fase termina con una verificación manual.
 
 Las mediciones de rendimiento se hacen en Chrome sobre la GTX 1650 (4 GB), con la oleada de referencia. Los resultados van a `docs/perf-log.md`, dentro del repositorio.
 
+**Orden de ejecución: fase 0, 1, 2, 4, 5 y al final la 3 (multijugador).** Primero se termina el juego de un jugador, con su aspecto y su rendimiento, y después se añade la red. Los números de fase no cambian para no romper las referencias de `design.md`. La tarea 5.5, que necesita la fase 3, se hace cuando esta termine.
+
+**Sobre Blender (tarea 4.1 y 4.2):** el entorno donde trabaja el agente no puede instalarlo, porque su red solo llega al registro de npm. Los assets se crean en código (texturas y mallas procedurales). Si se quieren modelos hechos en Blender, los exporta el usuario a glTF y se integran con el pipeline de la tarea 4.1.
+
 ## Fase 0. Base del proyecto y capas
 
 - [x] 0.1 Crear el proyecto en la raíz de `zombiesgame`: Vite, TypeScript estricto y Node 24. Crear las carpetas `src/domain`, `src/application`, `src/infrastructure`, `src/presentation` y `src/main.ts`.
@@ -42,9 +46,9 @@ Las mediciones de rendimiento se hacen en Chrome sobre la GTX 1650 (4 GB), con l
 - [x] 2.9 Completar el flujo: oleada 1 hasta la muerte del jugador, con pantalla de resultados. _Requisitos: 3.4, 3.5_
 - [ ] 2.10 **Verificación manual:** oleada de referencia a 60 FPS en la GTX 1650. Si el tiempo de simulación supera 2 ms, mover `GameSession` a un Web Worker sin cambiar `domain`. Anotar el resultado en `docs/perf-log.md`. _Requisitos: 9.2_
 
-## Fase 3. Multijugador (posterior)
+## Fase 3. Multijugador (se hace al final)
 
-Empieza después de cerrar la fase 2. Antes hay que decidir la autoridad de la sala (opción A o B, en `design.md`, sección 12).
+Empieza después de cerrar las fases 4 y 5. Antes hay que decidir la autoridad de la sala (opción A o B, en `design.md`, sección 12).
 
 - [ ] 3.1 Decidir la autoridad: opción A (Node en el PC del host) u opción B (navegador del host con WebRTC).
 - [ ] 3.2 Definir el puerto `Transport` en `src/application/ports` e implementar el adaptador en `src/infrastructure/network`.

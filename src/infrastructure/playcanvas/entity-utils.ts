@@ -1,14 +1,26 @@
 import * as pc from 'playcanvas';
 import type { Aabb, Vec3 } from '../../domain/world/types';
 
+export interface BoxOptions {
+  readonly castShadows?: boolean;
+  readonly receiveShadows?: boolean;
+}
+
 /** Añade como hijo de `parent` una caja de 1x1x1 centrada, escalada a `size`. */
-export function addBox(parent: pc.Entity, name: string, material: pc.Material, center: Vec3, size: Vec3): pc.Entity {
+export function addBox(
+  parent: pc.Entity,
+  name: string,
+  material: pc.Material,
+  center: Vec3,
+  size: Vec3,
+  options: BoxOptions = {},
+): pc.Entity {
   const entity = new pc.Entity(name);
   entity.addComponent('render', {
     type: 'box',
     material,
-    castShadows: false,
-    receiveShadows: false,
+    castShadows: options.castShadows ?? false,
+    receiveShadows: options.receiveShadows ?? false,
   });
   entity.setLocalPosition(center.x, center.y, center.z);
   entity.setLocalScale(size.x, size.y, size.z);

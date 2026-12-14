@@ -3,7 +3,9 @@ import './presentation/screens/screens.css';
 import { AppFlow } from './app-flow';
 import { parseDebugOptions } from './debug-options';
 import { WebAudioPlayer } from './infrastructure/audio/web-audio-player';
+import { sharedEnvironment } from './infrastructure/playcanvas/environment';
 import { createGameApp } from './infrastructure/playcanvas/game-app';
+import { surfaceTextures } from './infrastructure/playcanvas/surface-textures';
 import { StatsOverlay } from './presentation/hud/stats-overlay';
 import { SettingsStore } from './presentation/settings';
 
@@ -35,6 +37,14 @@ async function main(): Promise<void> {
       },
     });
     stats.setBackend(game.deviceType.toUpperCase());
+
+    // Las texturas se generan por código y tardan cerca de un segundo: se hace aquí, una vez,
+    // y no al empezar cada partida.
+    stats.showMessage('Generando texturas...');
+    await new Promise((resolve) => setTimeout(resolve, 30));
+    const device = game.app.graphicsDevice;
+    surfaceTextures(device).preload();
+    sharedEnvironment(device);
 
     new AppFlow({
       game,

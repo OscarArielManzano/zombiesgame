@@ -1,5 +1,5 @@
 import type { Aabb, Vec3, WeaponKind } from '../world/types';
-import type { MapBarrier, MapDefinition, MapSolid, MapWallBuy, MapZone, SolidKind } from './map-types';
+import type { MapBarrier, MapDefinition, MapSign, MapSolid, MapWallBuy, MapZone, SolidKind } from './map-types';
 
 /**
  * Laboratorio del MVP: 3 zonas en fila, unidas por 2 barreras (requisitos 5.1, 5.3 y 8.5).
@@ -106,6 +106,18 @@ const WALL_BUYS: readonly MapWallBuy[] = [
   wallBuy(2, 'glock18', 16, -8.9),
 ];
 
+const sign = (text: string, x: number, y: number, z: number, width: number, color: string, subtitle?: string): MapSign =>
+  subtitle === undefined ? { text, position: { x, y, z }, width, color } : { text, subtitle, position: { x, y, z }, width, color };
+
+const WARNING = '#f2b705';
+const SIGNS: readonly MapSign[] = [
+  sign('RECEPCIÓN', -5.9, 2.35, 11, 2.6, '#7fd6ff', 'Laboratorio de investigación'),
+  sign('ACCESO RESTRINGIDO', 3.4, 2.3, 3.05, 1.9, WARNING, 'Solo personal autorizado'),
+  sign('SALA DE EXPERIMENTOS', 0, 2.45, -8.9, 3.2, '#7fd6ff', 'Nivel 2'),
+  sign('ACCESO RESTRINGIDO', 9.9, 2.3, -1.2, 1.9, WARNING, 'Riesgo biológico'),
+  sign('ALMACÉN DE MUESTRAS', 21.9, 2.45, -6.9, 3.2, '#7fd6ff', 'Nivel 3'),
+];
+
 export const LABORATORY: MapDefinition = {
   name: 'Laboratorio',
   ceilingHeight: WALL_HEIGHT,
@@ -114,5 +126,6 @@ export const LABORATORY: MapDefinition = {
   zones: ZONES,
   barriers: BARRIERS,
   wallBuys: WALL_BUYS,
+  signs: SIGNS,
   playerSpawn: { position: at(0, 12.5), yaw: 0 },
 };

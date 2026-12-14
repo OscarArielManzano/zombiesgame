@@ -69,6 +69,8 @@ export async function createGameApp(canvas: HTMLCanvasElement, options: GameAppO
     throw new Error('No se pudo crear el componente de cámara');
   }
   camera.renderTarget = sceneTarget;
+  // Mapeo de tonos de cine: las luces fuertes no se queman a blanco y las sombras conservan detalle.
+  camera.toneMapping = pc.TONEMAP_ACES;
   app.root.addChild(cameraEntity);
 
   const postProcess = new PostProcessPass(device, sceneColor, POST_PROCESS_SETTINGS);
