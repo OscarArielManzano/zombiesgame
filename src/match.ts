@@ -11,10 +11,13 @@ import type { GameApp } from './infrastructure/playcanvas/game-app';
 import { PlayCanvasRenderer } from './infrastructure/playcanvas/playcanvas-renderer';
 import { SystemClock } from './infrastructure/time/system-clock';
 import { Hud } from './presentation/hud/hud';
+import { WEAPON_NAMES } from './presentation/labels';
 import type { SettingsStore } from './presentation/settings';
 
 /** Tecla que muestra u oculta la mira durante la partida. */
 const CROSSHAIR_KEY = 'KeyX';
+/** Tecla que enciende o apaga la linterna. */
+const FLASHLIGHT_KEY = 'KeyF';
 
 export interface MatchOptions {
   readonly game: GameApp;
@@ -65,6 +68,7 @@ export class Match {
       camera: options.game.camera,
       map: LABORATORY,
       localPlayerId: this.playerId,
+      weaponNames: WEAPON_NAMES,
     });
 
     this.unsubscribe = this.session.subscribe((_snapshot, events) => {
@@ -128,8 +132,13 @@ export class Match {
   }
 
   private readonly onKeyDown = (event: KeyboardEvent): void => {
-    if (event.code === CROSSHAIR_KEY && !event.repeat) {
+    if (event.repeat) {
+      return;
+    }
+    if (event.code === CROSSHAIR_KEY) {
       this.hud.toggleCrosshair();
+    } else if (event.code === FLASHLIGHT_KEY) {
+      this.renderer.toggleFlashlight();
     }
   };
 }

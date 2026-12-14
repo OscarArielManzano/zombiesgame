@@ -36,6 +36,17 @@ export interface MapWallBuy {
   readonly position: Vec3;
 }
 
+/** Letrero en una pared. La pared y su orientación se deducen de la posición. */
+export interface MapSign {
+  readonly text: string;
+  readonly subtitle?: string;
+  readonly position: Vec3;
+  /** Ancho del letrero en metros. El alto es la cuarta parte. */
+  readonly width: number;
+  /** Color del texto y del marco, en CSS. */
+  readonly color: string;
+}
+
 export interface MapDefinition {
   readonly name: string;
   readonly ceilingHeight: number;
@@ -45,6 +56,7 @@ export interface MapDefinition {
   readonly zones: readonly MapZone[];
   readonly barriers: readonly MapBarrier[];
   readonly wallBuys: readonly MapWallBuy[];
+  readonly signs: readonly MapSign[];
   /** Dónde aparece el jugador, y hacia dónde mira (yaw en radianes). */
   readonly playerSpawn: { readonly position: Vec3; readonly yaw: number };
 }
